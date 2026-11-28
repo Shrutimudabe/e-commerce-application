@@ -1,6 +1,64 @@
+
+# ===============================
+# Java / Maven
+# ===============================
 target/
+effective-pom
+*.class
+
+# ===============================
+# IDE files
+# ===============================
 .idea/
 *.iml
 .vscode/
+
+# ===============================
+# Logs
+# ===============================
 *.log
+
+# ===============================
+# Environment variables / Secrets
+# ===============================
 .env
+.env.*
+!.env.example
+
+# ===============================
+# Spring Boot local configuration
+# ===============================
+application-local.yml
+application-local.yaml
+application-secret.yml
+application-secret.yaml
+
+# ===============================
+# Node.js / React / Vite
+# ===============================
+node_modules/
+dist/
+*.tsbuildinfo
+
+# ===============================
+# Docker local files
+# ===============================
+.docker/
+
+# ===============================
+# Uploaded user files
+# ===============================
+uploads/
+
+# ===============================
+# Backup files
+# ===============================
+package-lock.backup.json
+*.bak
+*.backup
+
+# ===============================
+# OS files
+# ===============================
+.DS_Store
+Thumbs.db

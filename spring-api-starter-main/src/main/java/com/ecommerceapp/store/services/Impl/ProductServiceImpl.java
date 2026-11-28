@@ -68,6 +68,13 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductResponseDto updateProduct(Long id, ProductRequestDto request) {
 
+        if (request.getStockQuantity() != null
+                && request.getStockQuantity() < 0) {
+            throw new IllegalArgumentException(
+                    "Stock quantity cannot be negative"
+            );
+        }
+
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
 
@@ -78,6 +85,7 @@ public class ProductServiceImpl implements ProductService {
         product.setDescription(request.getDescription());
         product.setPrice(request.getPrice());
         product.setCategory(category);
+        product.setStockQuantity(request.getStockQuantity());
 
         return ProductMapper.toDto(productRepository.save(product));
     }

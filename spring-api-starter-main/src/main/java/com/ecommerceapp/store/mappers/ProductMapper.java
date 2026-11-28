@@ -1,3 +1,4 @@
+
 package com.ecommerceapp.store.mappers;
 
 import com.ecommerceapp.store.dtos.ProductRequestDto;
@@ -11,8 +12,11 @@ public class ProductMapper {
                 .name(dto.getName())
                 .description(dto.getDescription())
                 .price(dto.getPrice())
-                .imageUrl(dto.getImage().toString())
-                .build(); // category handled separately
+                .stockQuantity(dto.getStockQuantity() != null
+                                ? dto.getStockQuantity()
+                                : 0
+                )
+                .build(); // Category and image handled by service
     }
 
     public static ProductResponseDto toDto(Product product) {
@@ -22,6 +26,7 @@ public class ProductMapper {
                 .description(product.getDescription())
                 .price(product.getPrice())
                 .image(product.getImageUrl())
+                .stockQuantity(product.getStockQuantity())
                 .categoryName(
                         product.getCategory() != null
                                 ? product.getCategory().getName()

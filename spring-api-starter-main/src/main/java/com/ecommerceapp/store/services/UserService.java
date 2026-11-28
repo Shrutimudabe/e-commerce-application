@@ -1,5 +1,5 @@
-package com.ecommerceapp.store.services;
 
+package com.ecommerceapp.store.services;
 
 import com.ecommerceapp.store.dtos.AuthRequest;
 import com.ecommerceapp.store.dtos.AuthResponse;
@@ -7,62 +7,96 @@ import com.ecommerceapp.store.dtos.UserDto;
 import com.ecommerceapp.store.entities.Role;
 import com.ecommerceapp.store.entities.User;
 import com.ecommerceapp.store.mappers.UserMapper;
-import com.ecommerceapp.store.mappers.UserMapperImpl;
+
 import com.ecommerceapp.store.repositories.UserRepository;
 import com.ecommerceapp.store.security.JwtUtil;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class UserService {
 
     private final UserRepository userRepository;
     private final JwtUtil jwtUtil;
-    private UserMapper userMapper = new UserMapperImpl();
-    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository, JwtUtil jwtUtil) {
+    // Retained from your existing mapper implementation
+    private final UserMapper userMapper;
+
+    public UserService(
+            UserRepository userRepository,
+            JwtUtil jwtUtil,
+            PasswordEncoder passwordEncoder, UserMapper userMapper
+    ) {
         this.userRepository = userRepository;
         this.jwtUtil = jwtUtil;
+        this.passwordEncoder = passwordEncoder;
+        this.userMapper = userMapper;
     }
 
-    //  Register
+    // REGISTER
     public AuthResponse register(AuthRequest request) {
 
+        System.out.println("1. Registration started");
+
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new RuntimeException("Email already exists");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Email already exists"
+            );
         }
+
+        System.out.println("2. Email check passed");
 
         User user = new User();
         user.setName(request.getName());
         user.setEmail(request.getEmail());
-        user.setPassword(encoder.encode(request.getPassword()));
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole(Role.USER);
 
-        if (request.getRole() != null && request.getRole().equalsIgnoreCase("ADMIN")) {
-            user.setRole(Role.ADMIN);
-        } else {
-            user.setRole(Role.USER); // default
-        }
+        System.out.println("3. User created");
 
-        userRepository.save(user);
+        user = userRepository.save(user);
+
+        System.out.println("4. User saved");
 
         String token = jwtUtil.generateToken(user.getEmail());
 
-        return new AuthResponse(token,userMapper.toDto(user));
+        System.out.println("5. JWT generated");
+
+        UserDto userDto = userMapper.toDto(user);
+
+        System.out.println("6. DTO mapped");
+
+        return new AuthResponse(token, userDto);
     }
 
-    //  Login
+    // LOGIN
     public AuthResponse login(AuthRequest request) {
 
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
+                                "Invalid email or password"
+                        )
+                );
 
-        if (!encoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid password");
+        // Verify raw password against BCrypt hash
+        if (!passwordEncoder.matches(
+                request.getPassword(),
+                user.getPassword()
+        )) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid email or password"
+            );
         }
 
         String token = jwtUtil.generateToken(user.getEmail());
 
-        return new AuthResponse(token,userMapper.toDto(user));
+        return new AuthResponse(token, userMapper.toDto(user));
     }
 }

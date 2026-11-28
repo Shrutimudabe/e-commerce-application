@@ -1,5 +1,6 @@
 package com.ecommerceapp.store.dtos;
 
+import com.ecommerceapp.store.entities.Role;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -12,6 +13,7 @@ public class UserDto {
     private Long id;
     private String name;
     private String email;
-    @JsonFormat(pattern = "yyyy-mm-dd HH:mm:ss")
+    private Role role;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;
 }

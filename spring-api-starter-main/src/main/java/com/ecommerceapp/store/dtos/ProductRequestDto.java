@@ -14,4 +14,5 @@ public class ProductRequestDto {
     private BigDecimal price;
     private Long categoryId;
     private MultipartFile image;
+    private Integer stockQuantity;
 }
