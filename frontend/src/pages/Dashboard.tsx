@@ -15,6 +15,7 @@ import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import Navbar from "../components/Navbar";
 import HybridRecommendationSection from "../components/HybridRecommendationSection";
+import SeasonalRecommendationSection from "../components/SeasonalRecommendationSection";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -41,8 +42,8 @@ export default function Dashboard() {
               </h1>
 
               <p>
-                You're successfully authenticated with our Spring Boot
-                backend. Discover products, manage your purchases,
+                You're successfully authenticated.
+                 Discover products, manage your purchases,
                 and enjoy shopping with ShopEase.
               </p>
 
@@ -94,6 +95,8 @@ export default function Dashboard() {
             </div>
 
           </section>
+          {/* Seasonal Recommendations */}
+          <SeasonalRecommendationSection />
 
          <HybridRecommendationSection />
 

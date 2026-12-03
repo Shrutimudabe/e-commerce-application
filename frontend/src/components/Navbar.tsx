@@ -13,6 +13,7 @@ import {
   ClipboardList,
   ShieldCheck,
   Tags,
+  Sprout,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -86,6 +87,14 @@ export default function Navbar() {
                 >
                   <Tags size={17} />
                   Categories
+                </NavLink>
+
+                <NavLink
+                  to="/admin/seasonal-recommendations"
+                  className={navLinkClass}
+                >
+                  <Sprout size={17} />
+                  Seasonal Recommendations
                 </NavLink>
               </>
             )}
@@ -191,11 +200,16 @@ export default function Navbar() {
               {/* Mobile Admin Navigation */}
               {user?.role === "ADMIN" && (
                 <>
+                  <div className="mobile-admin-heading">
+                    ADMIN MANAGEMENT
+                  </div>
+
                   <NavLink
                     to="/admin/products"
                     className="mobile-nav-link"
                     onClick={closeMobileMenu}
                   >
+                    <ShieldCheck size={17} />
                     Admin Products
                   </NavLink>
 
@@ -204,7 +218,17 @@ export default function Navbar() {
                     className="mobile-nav-link"
                     onClick={closeMobileMenu}
                   >
-                    Category Management
+                    <Tags size={17} />
+                    Categories
+                  </NavLink>
+
+                  <NavLink
+                    to="/admin/seasonal-recommendations"
+                    className="mobile-nav-link"
+                    onClick={closeMobileMenu}
+                  >
+                    <Sprout size={17} />
+                    Seasonal Recommendations
                   </NavLink>
                 </>
               )}

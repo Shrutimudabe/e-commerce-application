@@ -18,7 +18,8 @@ import OrderSuccess from "./pages/OrderSuccess";
 import MyOrders from "./pages/MyOrders";
 import SeasonalRecommendationManagement
   from "./pages/SeasonalRecommendationManagement";
-  import AdminCategories from "./pages/AdminCategories";
+import AdminCategories from "./pages/AdminCategories";
+import AdminSeasonalRecommendations from "./pages/AdminSeasonalRecommendations";
 
 function HomeRedirect() {
   const { isAuthenticated } = useAuth();
@@ -51,6 +52,10 @@ export default function App() {
               <Route
                 path="/admin/categories"
                 element={<AdminCategories />}
+              />
+              <Route
+                path="/admin/seasonal-recommendations"
+                element={<AdminSeasonalRecommendations />}
               />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/order-success" element={<OrderSuccess />} />
