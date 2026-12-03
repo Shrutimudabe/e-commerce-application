@@ -9,7 +9,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -104,5 +106,36 @@ public class SeasonalRecommendationService {
                 .image(product.getImageUrl())
                 .stockQuantity(product.getStockQuantity())
                 .build();
+    }
+
+    // Customer-facing: get recommendations matching either season
+    public List<ProductResponseDto> getSeasonalRecommendations(Season season) {
+
+        List<Season> matchingSeasons = getMatchingSeasons(season);
+
+        // Products matching preparation season
+        List<SeasonalProductRecommendation> preparationRecommendations =
+                seasonalRecommendationRepository
+                        .findByPreparationSeasonInAndActiveTrue(matchingSeasons);
+
+        // Products matching consumption season
+        List<SeasonalProductRecommendation> consumptionRecommendations =
+                seasonalRecommendationRepository
+                        .findByConsumptionSeasonInAndActiveTrue(matchingSeasons);
+
+        // Combine both lists and remove duplicate products
+        Map<Long, ProductResponseDto> uniqueProducts = new LinkedHashMap<>();
+
+        preparationRecommendations.forEach(recommendation -> {
+            ProductResponseDto product = convertToDto(recommendation);
+            uniqueProducts.put(product.getId(), product);
+        });
+
+        consumptionRecommendations.forEach(recommendation -> {
+            ProductResponseDto product = convertToDto(recommendation);
+            uniqueProducts.put(product.getId(), product);
+        });
+
+        return List.copyOf(uniqueProducts.values());
     }
 }

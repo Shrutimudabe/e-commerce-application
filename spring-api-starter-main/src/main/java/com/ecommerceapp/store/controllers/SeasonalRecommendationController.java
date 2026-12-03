@@ -17,6 +17,14 @@ public class SeasonalRecommendationController {
     private final SeasonalRecommendationService
             seasonalRecommendationService;
 
+    @GetMapping("/current/{season}")
+    public List<ProductResponseDto> getCurrentSeasonRecommendations(
+            @PathVariable Season season) {
+
+        return seasonalRecommendationService
+                .getSeasonalRecommendations(season);
+    }
+
     // Preparation recommendations
     @GetMapping("/preparation/{season}")
     public List<ProductResponseDto> getPreparationRecommendations(
