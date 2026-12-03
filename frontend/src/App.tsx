@@ -18,6 +18,7 @@ import OrderSuccess from "./pages/OrderSuccess";
 import MyOrders from "./pages/MyOrders";
 import SeasonalRecommendationManagement
   from "./pages/SeasonalRecommendationManagement";
+  import AdminCategories from "./pages/AdminCategories";
 
 function HomeRedirect() {
   const { isAuthenticated } = useAuth();
@@ -47,6 +48,10 @@ export default function App() {
               <Route path="/products/:id" element={<ProductDetails />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/admin/products" element={<AdminProducts />} />
+              <Route
+                path="/admin/categories"
+                element={<AdminCategories />}
+              />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/order-success" element={<OrderSuccess />} />
               <Route path="/orders" element={<MyOrders />} />

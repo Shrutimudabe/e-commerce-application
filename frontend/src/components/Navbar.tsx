@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   ClipboardList,
   ShieldCheck,
+  Tags,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -37,6 +38,8 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="navbar-container">
+
+        {/* Logo */}
         <Link
           to={isAuthenticated ? "/dashboard" : "/login"}
           className="navbar-logo"
@@ -48,6 +51,7 @@ export default function Navbar() {
           <span>ShopEase</span>
         </Link>
 
+        {/* Desktop Navigation */}
         {isAuthenticated && (
           <nav className="navbar-links">
             <NavLink end to="/dashboard" className={navLinkClass}>
@@ -65,18 +69,34 @@ export default function Navbar() {
               My Orders
             </NavLink>
 
+            {/* Admin Navigation */}
             {user?.role === "ADMIN" && (
-              <NavLink to="/admin/products" className={navLinkClass}>
-                <ShieldCheck size={17} />
-                Admin
-              </NavLink>
+              <>
+                <NavLink
+                  to="/admin/products"
+                  className={navLinkClass}
+                >
+                  <ShieldCheck size={17} />
+                  Admin Products
+                </NavLink>
+
+                <NavLink
+                  to="/admin/categories"
+                  className={navLinkClass}
+                >
+                  <Tags size={17} />
+                  Categories
+                </NavLink>
+              </>
             )}
           </nav>
         )}
 
+        {/* Navbar Actions */}
         <div className="navbar-actions">
           {isAuthenticated && (
             <>
+              {/* Shopping Cart */}
               <Link
                 to="/cart"
                 className="navbar-cart"
@@ -84,6 +104,7 @@ export default function Navbar() {
                 aria-label={`Shopping cart with ${cartCount} items`}
               >
                 <ShoppingCart size={21} />
+
                 {cartCount > 0 && (
                   <span className="cart-badge">
                     {cartCount > 99 ? "99+" : cartCount}
@@ -91,33 +112,45 @@ export default function Navbar() {
                 )}
               </Link>
 
+              {/* User Information */}
               <div className="navbar-user">
                 <span className="navbar-avatar">
                   <User size={16} />
                 </span>
+
                 <span className="navbar-user-name">
                   {user?.name || user?.email || "User"}
                 </span>
               </div>
 
-              <button className="logout-btn" onClick={handleLogout}>
+              {/* Logout */}
+              <button
+                className="logout-btn"
+                onClick={handleLogout}
+              >
                 <LogOut size={17} />
                 Logout
               </button>
             </>
           )}
 
+          {/* Mobile Menu Toggle */}
           <button
             className="mobile-menu-btn"
             onClick={() => setMobileMenuOpen((open) => !open)}
             aria-label="Toggle navigation"
             aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X size={23} /> : <Menu size={23} />}
+            {mobileMenuOpen ? (
+              <X size={23} />
+            ) : (
+              <Menu size={23} />
+            )}
           </button>
         </div>
       </div>
 
+      {/* Mobile Navigation */}
       {mobileMenuOpen && (
         <div className="mobile-menu">
           {isAuthenticated && (
@@ -155,21 +188,37 @@ export default function Navbar() {
                 Shopping Cart ({cartCount})
               </NavLink>
 
+              {/* Mobile Admin Navigation */}
               {user?.role === "ADMIN" && (
-                <NavLink
-                  to="/admin/products"
-                  className="mobile-nav-link"
-                  onClick={closeMobileMenu}
-                >
-                  Admin Products
-                </NavLink>
+                <>
+                  <NavLink
+                    to="/admin/products"
+                    className="mobile-nav-link"
+                    onClick={closeMobileMenu}
+                  >
+                    Admin Products
+                  </NavLink>
+
+                  <NavLink
+                    to="/admin/categories"
+                    className="mobile-nav-link"
+                    onClick={closeMobileMenu}
+                  >
+                    Category Management
+                  </NavLink>
+                </>
               )}
 
+              {/* Mobile User Information */}
               <div className="mobile-user-info">
                 {user?.name || user?.email || "User"}
               </div>
 
-              <button className="mobile-logout-btn" onClick={handleLogout}>
+              {/* Mobile Logout */}
+              <button
+                className="mobile-logout-btn"
+                onClick={handleLogout}
+              >
                 <LogOut size={17} />
                 Logout
               </button>
