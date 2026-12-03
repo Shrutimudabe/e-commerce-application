@@ -4,30 +4,29 @@ import { ShoppingCart, ImageOff } from "lucide-react";
 import { useState } from "react";
 import type { Product } from "../types/product";
 
-// VITE_API_URL is currently http://localhost:8080/api
+// Backend API configuration
 const API_BASE_URL =
   import.meta.env.VITE_API_URL || "http://localhost:8080/api";
 
 const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, "");
 
+// Generate product image URL
 function getProductImageUrl(image: string | null): string | null {
-  if (!image) return null;
+  if (!image?.trim()) return null;
 
   const value = image.trim();
 
-  if (!value) return null;
-
-  // Already a complete URL or a browser-generated URL
+  // Already a complete URL
   if (/^(https?:|data:|blob:)/i.test(value)) {
     return value;
   }
 
-  // Backend returns a path such as /uploads/product.jpg
+  // Backend returns /uploads/filename.jpg
   if (value.startsWith("/")) {
     return `${API_ORIGIN}${value}`;
   }
 
-  // Backend returns only a filename
+  // Backend returns only filename.jpg
   return `${API_ORIGIN}/uploads/${value}`;
 }
 
@@ -52,7 +51,10 @@ function ProductCard({ product }: Props) {
             alt={product.name}
             className="product-image"
             loading="lazy"
-            onError={() => setImageFailed(true)}
+            onError={() => {
+              console.error("Product image failed:", imageUrl);
+              setImageFailed(true);
+            }}
           />
         ) : (
           <div className="product-image-placeholder">
@@ -61,7 +63,9 @@ function ProductCard({ product }: Props) {
           </div>
         )}
 
-        <span className="product-image-overlay">View product</span>
+        <span className="product-image-overlay">
+          View product
+        </span>
       </Link>
 
       <div className="product-info">

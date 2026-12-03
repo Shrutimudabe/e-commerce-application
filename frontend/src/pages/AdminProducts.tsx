@@ -132,26 +132,28 @@ function AdminProducts() {
   };
 
   // Edit product
-  const handleEdit = (product: Product) => {
-    setEditingId(product.id);
 
-    setForm({
-      name: product.name,
-      description: product.description || "",
-      price: Number(product.price),
-      categoryId: 0,
-      stockQuantity: product.stockQuantity ?? 0,
-    });
+const handleEdit = (product: Product) => {
+  setEditingId(product.id);
 
-    setImage(null);
-    setSuccess("");
-    setError("");
+  setForm({
+    name: product.name,
+    description: product.description || "",
+    price: Number(product.price),
+    categoryId: 0,
+    stockQuantity: product.stockQuantity ?? 0,
+  });
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
+  setImage(null);
+  setSuccess("");
+  setError("");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth",
+  });
+};
+
 
   // Delete product
   const handleDelete = async (id: number) => {
@@ -347,13 +349,19 @@ function AdminProducts() {
                 <tr key={product.id}>
                   <td>
                     <div className="admin-product-name">
-                      <img
-                        src={
-                          product.image ||
-                          "/placeholder-product.png"
-                        }
-                        alt={product.name}
-                      />
+
+                    <img
+                     src={
+                        product.image
+                               ? `http://localhost:8080${product.image}`
+                                : "/placeholder-product.png"
+                         }
+                         alt={product.name}
+                         onError={(e) => {
+                        e.currentTarget.src = "/placeholder-product.png";
+                         }}
+                          />
+
                       <span>{product.name}</span>
                     </div>
                   </td>

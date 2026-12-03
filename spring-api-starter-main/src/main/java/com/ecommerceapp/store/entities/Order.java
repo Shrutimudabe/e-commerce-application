@@ -23,7 +23,7 @@ public class Order {
     private BigDecimal totalAmount;
 
     @Enumerated(EnumType.STRING)
-    private OrderStatus status; // PLACED, CANCELLED, DELIVERED
+    private OrderStatus status; // PLACED,PENDING, CANCELLED, DELIVERED
 
     private String paymentMethod;
 

@@ -10,10 +10,10 @@ import java.math.BigDecimal;
 @Service
 public class RazorpayService {
 
-    @Value("${razorpay.key}")
+    @Value("${razorpay.key.id}")
     private String key;
 
-    @Value("${razorpay.secret}")
+    @Value("${razorpay.key.secret}")
     private String secret;
 
     public com.razorpay.Order createRazorpayOrder(BigDecimal amount) throws Exception {

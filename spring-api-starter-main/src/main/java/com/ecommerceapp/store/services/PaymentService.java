@@ -29,7 +29,7 @@ public class PaymentService {
     private final OrderService orderService;
     private final ProductInteractionService productInteractionService;
 
-    @Value("${razorpay.secret}")
+    @Value("${razorpay.key.secret}")
     private String razorpaySecret;
 
     // 1. Create payment

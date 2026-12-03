@@ -15,24 +15,29 @@ import { getProductById } from "../api/productApi";
 import { useCart } from "../context/CartContext";
 import type { Product } from "../types/product";
 
+// Backend API configuration
 const API_BASE_URL =
   import.meta.env.VITE_API_URL || "http://localhost:8080/api";
 
 const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, "");
 
+// Generate the correct product image URL
 function getProductImageUrl(image: string | null): string | null {
   if (!image?.trim()) return null;
 
   const value = image.trim();
 
+  // Already an absolute URL
   if (/^(https?:|data:|blob:)/i.test(value)) {
     return value;
   }
 
+  // Backend returns /uploads/filename.jpg
   if (value.startsWith("/")) {
     return `${API_ORIGIN}${value}`;
   }
 
+  // Backend returns only filename.jpg
   return `${API_ORIGIN}/uploads/${value}`;
 }
 
@@ -43,8 +48,8 @@ export default function ProductDetails() {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [addingToCart, setAddingToCart] = useState(false);
-  const [imageFailed, setImageFailed] = useState(false);
 
+  const [imageFailed, setImageFailed] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
@@ -164,7 +169,10 @@ export default function ProductDetails() {
                   src={imageUrl}
                   alt={product.name}
                   className="details-product-image"
-                  onError={() => setImageFailed(true)}
+                  onError={() => {
+                    console.error("Product image failed to load:", imageUrl);
+                    setImageFailed(true);
+                  }}
                 />
               ) : (
                 <div className="details-image-placeholder">

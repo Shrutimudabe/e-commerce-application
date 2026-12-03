@@ -9,6 +9,8 @@ export interface ProductRequest {
   categoryId: number;
   stockQuantity: number;
 }
+
+// Get all products with pagination
 export const getProducts = async (
   page = 0,
   size = 12
@@ -24,12 +26,15 @@ export const getProducts = async (
   return response.data;
 };
 
+// Get product by ID
 export const getProductById = async (
   id: number
 ): Promise<Product> => {
   const response = await api.get<Product>(`/products/${id}`);
+
   return response.data;
 };
+
 // Create product with image
 export const createProduct = async (
   data: ProductRequest,
@@ -43,9 +48,10 @@ export const createProduct = async (
     formData.append("image", image);
   }
 
-  const response = await api.post<Product>("/products", formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+  const response = await api.post<Product>(
+    "/products",
+    formData
+  );
 
   return response.data;
 };
@@ -55,11 +61,17 @@ export const updateProduct = async (
   id: number,
   data: ProductRequest
 ): Promise<Product> => {
-  const response = await api.put<Product>(`/products/${id}`, data);
+  const response = await api.put<Product>(
+    `/products/${id}`,
+    data
+  );
+
   return response.data;
 };
 
 // Delete product
-export const deleteProduct = async (id: number): Promise<void> => {
+export const deleteProduct = async (
+  id: number
+): Promise<void> => {
   await api.delete(`/products/${id}`);
 };

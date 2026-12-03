@@ -19,7 +19,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-
+import com.ecommerceapp.store.repositories.ProductRepository;
 @Service
 @RequiredArgsConstructor
 public class OrderServiceImpl implements OrderService {
@@ -29,48 +29,89 @@ public class OrderServiceImpl implements OrderService {
     private final OrderItemRepository orderItemRepository;
     private final AddressRepository addressRepository;
     private final EmailService emailService;
+    private final ProductRepository productRepository;
+
+
 
     @Transactional
     @Override
     public Order createOrder(User user, OrderRequest request) {
 
-        // 🔥 Step 1: Get cart items
-        List<CartItem> cartItems = cartRepository.findByUserId(user.getId());
+        // Step 1: Get cart items
+        List<CartItem> cartItems =
+                cartRepository.findByUserId(user.getId());
 
         if (cartItems.isEmpty()) {
             throw new RuntimeException("Cart is empty");
         }
 
-        // Step 2: Get address
+        // Step 2: Validate address
         Address address = addressRepository.findById(request.getAddressId())
-                .orElseThrow(() -> new RuntimeException("Address not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("Address not found"));
 
-        //Security check
+        // Security check: address must belong to logged-in user
         if (!address.getUser().getId().equals(user.getId())) {
             throw new RuntimeException("Unauthorized address");
         }
 
-        // Step 3: Create Order (PENDING)
+        // Step 3: Reserve stock for every cart item
+        // Sorting product IDs helps reduce deadlock risk
+        List<CartItem> sortedCartItems = cartItems.stream()
+                .sorted((a, b) ->
+                        a.getProduct().getId()
+                                .compareTo(b.getProduct().getId()))
+                .toList();
+
+        for (CartItem cartItem : sortedCartItems) {
+
+            Long productId = cartItem.getProduct().getId();
+            int quantity = cartItem.getQuantity();
+
+            // Validate requested quantity
+            if (quantity <= 0) {
+                throw new RuntimeException(
+                        "Invalid quantity for product: "
+                                + cartItem.getProduct().getName());
+            }
+
+            // Atomic stock reservation
+            int updatedRows = productRepository.reserveStock(
+                    productId,
+                    quantity
+            );
+
+            // Reservation failed
+            if (updatedRows == 0) {
+                throw new RuntimeException(
+                        "Insufficient stock for product: "
+                                + cartItem.getProduct().getName());
+            }
+        }
+
+        // Step 4: Create Order
         Order order = Order.builder()
                 .user(user)
                 .address(address)
-                .status(OrderStatus.PENDING) // IMPORTANT
+                .status(OrderStatus.PENDING)
                 .paymentMethod(request.getPaymentMethod())
                 .createdAt(LocalDateTime.now())
                 .build();
 
         Order savedOrder = orderRepository.save(order);
 
-        // Step 4: Convert Cart → OrderItems
+        // Step 5: Create OrderItems
         BigDecimal totalAmount = BigDecimal.ZERO;
+
         List<OrderItem> orderItems = new ArrayList<>();
 
-        for (CartItem cartItem : cartItems) {
+        for (CartItem cartItem : sortedCartItems) {
 
             BigDecimal price = cartItem.getProduct().getPrice();
             int quantity = cartItem.getQuantity();
 
-            BigDecimal itemTotal = price.multiply(BigDecimal.valueOf(quantity));
+            BigDecimal itemTotal =
+                    price.multiply(BigDecimal.valueOf(quantity));
 
             OrderItem orderItem = OrderItem.builder()
                     .order(savedOrder)
@@ -80,22 +121,25 @@ public class OrderServiceImpl implements OrderService {
                     .build();
 
             orderItems.add(orderItem);
+
             totalAmount = totalAmount.add(itemTotal);
         }
 
-        // Step 5: Save all order items
+        // Step 6: Save OrderItems
         orderItemRepository.saveAll(orderItems);
 
-        //  Step 6: Update total amount
+        // Step 7: Update Order total
         savedOrder.setTotalAmount(totalAmount);
         savedOrder.setItems(orderItems);
 
         orderRepository.save(savedOrder);
 
-        //  DO NOT clear cart here (wait for payment success)
+        // Don't clear cart yet.
+        // Cart clearing will happen after successful payment.
 
         return savedOrder;
     }
+
 
     @Transactional
     @Override

@@ -31,19 +31,20 @@ public class ProductController {
             @RequestPart("data") String data,
             @RequestPart(value = "image", required = false) MultipartFile image) {
 
-        ObjectMapper objectMapper = new ObjectMapper();
-
-        ProductRequestDto request;
-
         try {
-            request = objectMapper.readValue(data, ProductRequestDto.class);
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            ProductRequestDto request =
+                    objectMapper.readValue(data, ProductRequestDto.class);
+
+            request.setImage(image);
+
+            return ResponseEntity.ok(productService.createProduct(request));
+
         } catch (Exception e) {
-            throw new RuntimeException(e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException("Product creation failed: " + e.getMessage(), e);
         }
-
-        request.setImage(image);
-
-        return ResponseEntity.ok(productService.createProduct(request));
     }
 
     // Get product and record VIEW interaction
